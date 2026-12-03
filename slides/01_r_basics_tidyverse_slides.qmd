@@ -1,0 +1,375 @@
+---
+title: "Stier Lab Coding Sessions"
+subtitle: "Coding Session Two: R basics and the tidyverse"
+author: "Jaden Orli"
+date: "2026-12-03"
+date-format: long
+format:
+  revealjs:
+    theme: [default, ../assets/marine-slides.scss]
+    slide-number: true
+    embed-resources: true
+    transition: fade
+    code-copy: true
+    code-line-numbers: false
+    include-in-header:
+      text: |
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&family=Playfair+Display:wght@500;700&display=swap">
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+```{r}
+#| include: false
+library(tidyverse)
+tank <- read_csv("../data/tank_data.csv")
+```
+
+## Welcome back!
+
+Last time, we wrote code like `mean(tank$temperature)` and `ggplot()`. **Today: why that code works**, so you can start writing your own.
+
+| Time | What |
+|---|---|
+| 0 to 5 minutes | Get your copy of Coding Session Two |
+| 5 to 20 minutes | R basics: objects, types, vectors, and functions |
+| 20 to 35 minutes | The tidyverse: tidy data, the pipe, and dplyr |
+| 35 to 50 minutes | ggplot2 and the grammar of graphics |
+| 50 to 60 minutes | Save your work, and a look ahead to winter |
+
+## Get Coding Session Two
+
+A new module means a new copy, just like last time:
+
+1. Go to **<https://github.com/jadenorli/stier-coding-session-two>**
+2. Click **Use this template**, then **Create a new repository**
+3. **Owner:** you. **Name:** `stier-coding-session-two`. **Public**, then **Create repository**
+4. On **your new repository**, click **Code** and copy the `https://` link
+5. In RStudio: **File**, then **New Project**, then **Version Control**, then **Git**. Paste the link and click **Create Project**
+
+::: callout-box
+Open `scripts/01_r_basics_tidyverse.qmd` from the **Files** tab. Your Coding Session One project stays where it is.
+:::
+
+::: notes
+Do this live with a demo copy named session-two-demo, with "Open in new session" checked. Remind students to check that their link contains their own username.
+:::
+
+## R basics {background-color="#4D6C77"}
+
+::: {style="color:#ffffff; font-size:1.2em"}
+Objects, types, vectors, and functions
+:::
+
+## Objects
+
+An **object** is a name that stores a value. Read `<-` out loud as **"gets."**
+
+```{r}
+target_temp <- 78.5
+target_temp + 1
+```
+
+| Good names | Not allowed |
+|---|---|
+| `target_temp`, `coral_species`, `tank` | `2nd_tank` (starts with a number), `target temp` (has a space) |
+
+::: notes
+Part 2 of the activity. Point out that tank, from read_csv, is also an object. It just stores a whole table instead of one number.
+:::
+
+## Types of data
+
+Every value has a **type**. `class()` tells you which one.
+
+| Type | Example | Used for |
+|---|---|---|
+| `numeric` | `78.5` | Numbers |
+| `character` | `"Stylophora"` | Text, always in quotation marks |
+| `logical` | `TRUE`, `FALSE` | Yes or no answers |
+| `Date`, `POSIXct` | `2026-10-21` | Dates, and dates with times |
+
+```{r}
+class(tank$temperature)
+```
+
+## Vectors
+
+A **vector** is a list of values of the same type. Make one with `c()`, for "combine."
+
+```{r}
+temps <- c(78.1, 78.4, 79.0, 78.7)
+temps[2]
+```
+
+::: callout-box
+**The big idea:** every column of a data frame is a vector. `tank$temperature` is a vector of 2,123 numbers.
+:::
+
+## Math happens on every value at once
+
+```{r}
+(temps - 32) * 5 / 9
+```
+
+One line converts every temperature to Celsius. No loop needed.
+
+Comparisons work the same way, and give back `TRUE` or `FALSE` for each value:
+
+```{r}
+temps > 78.5
+sum(temps > 78.5)
+```
+
+::: small
+`sum()` counts the `TRUE` values, because R treats `TRUE` as 1 and `FALSE` as 0.
+:::
+
+## Functions and arguments
+
+A function's inputs are called **arguments**. Some have names:
+
+```{r}
+round(mean(tank$ph), digits = 2)
+```
+
+Missing values are `NA`. Skip them with `na.rm = TRUE`:
+
+```{r}
+mean(c(78.1, NA, 79.0), na.rm = TRUE)
+```
+
+::: small
+Help for any function: type `?round` in the **Console**.
+:::
+
+## The tidyverse {background-color="#4D6C77"}
+
+::: {style="color:#ffffff; font-size:1.2em"}
+Tidy data, the pipe, and dplyr
+:::
+
+## What is the tidyverse?
+
+A collection of R packages that **share one design**, so once you learn one, the rest feel familiar. `library(tidyverse)` loads the core nine:
+
+| Package | Job |
+|---|---|
+| **readr** | Read data files, like `read_csv()` |
+| **dplyr** | Wrangle data: filter, sort, summarize |
+| **ggplot2** | Make plots |
+| **tidyr** | Reshape data into tidy form |
+| **tibble**, **stringr**, **forcats**, **lubridate**, **purrr** | Tables, text, categories, dates, and repetition |
+
+::: notes
+These are the same nine packages students saw listed when they first ran library(tidyverse).
+:::
+
+## Tidy data
+
+Three rules:
+
+1. Each **variable** is a column
+2. Each **observation** is a row
+3. Each **value** is a cell
+
+**Not tidy:** the dates are stuck in the column names
+
+| coral | temp_oct21 | temp_oct22 |
+|---|---|---|
+| Stylophora | 78.1 | 76.5 |
+
+**Tidy:** date is its own column, and each reading is its own row
+
+| coral | date | temperature |
+|---|---|---|
+| Stylophora | 2026-10-21 | 78.1 |
+| Stylophora | 2026-10-22 | 76.5 |
+
+::: notes
+Our tank data is already tidy: one row per reading, one column per measurement. The "not tidy" layout is very common in lab spreadsheets, so it's worth recognizing.
+:::
+
+## The pipe: "and then"
+
+`%>%` passes the result on the left into the next function. Read it as **"and then."**
+
+```{r}
+round(mean(tank$ph), digits = 2)
+
+tank$ph %>% mean() %>% round(digits = 2)
+```
+
+The second version reads in the order things happen: take pH, **and then** average it, **and then** round it.
+
+::: small
+Shortcut: **Command + Shift + M** (Mac) or **Control + Shift + M** (Windows). You will also see `|>` online. It's R's built-in pipe and works the same way for everything we do.
+:::
+
+## The dplyr verbs
+
+Each verb does one job. Each takes a data frame and gives back a data frame, so they chain together.
+
+| Verb | Job | Example |
+|---|---|---|
+| `select()` | Keep some **columns** | `select(datetime, temperature)` |
+| `filter()` | Keep some **rows** | `filter(temperature > 79)` |
+| `mutate()` | Add a **column** | `mutate(temp_c = (temperature - 32) * 5 / 9)` |
+| `arrange()` | **Sort** rows | `arrange(desc(temperature))` |
+| `group_by()` + `summarize()` | **Summarize** each group | `group_by(date) %>% summarize(mean(temperature))` |
+
+## Reading a pipeline out loud
+
+```{r}
+tank %>%
+  group_by(date) %>%
+  summarize(mean_temp = mean(temperature)) %>%
+  arrange(mean_temp) %>%
+  head(3)
+```
+
+"Take `tank`, **and then** group it by date, **and then** find the mean temperature, **and then** sort it, **and then** show the first 3."
+
+::: notes
+The coldest day is October 22, the morning of the outage. A nice callback to the tank detective.
+:::
+
+## ggplot2 {background-color="#4D6C77"}
+
+::: {style="color:#ffffff; font-size:1.2em"}
+The grammar of graphics
+:::
+
+## The grammar of graphics
+
+Every plot is built from the same parts, **like a sentence is built from grammar**:
+
+| Part | Says | Example |
+|---|---|---|
+| **Data** | Which data frame | `tank` |
+| **Aesthetics** | Which columns map to x, y, color, size | `aes(x = hour, y = orp)` |
+| **Geometry** | Which shape to draw | `geom_point()`, `geom_line()`, `geom_col()` |
+| **Facets** | Split into small panels | `facet_wrap(~ date)` |
+| **Theme** | The overall look | `theme_minimal()` |
+
+::: small
+From Leland Wilkinson's book *The Grammar of Graphics*, turned into R by Hadley Wickham as ggplot2.
+:::
+
+## Building a plot, layer by layer {.smaller}
+
+:::: {.columns}
+::: {.column width="50%"}
+**1. Data and aesthetics:** an empty canvas with axes
+
+```{r}
+#| fig-height: 3.2
+#| fig-width: 5
+ggplot(tank, aes(x = hour, y = orp))
+```
+:::
+
+::: {.column width="50%"}
+**2. Add a geometry:** now there are points
+
+```{r}
+#| fig-height: 3.2
+#| fig-width: 5
+ggplot(tank, aes(x = hour, y = orp)) +
+  geom_point(alpha = 0.2)
+```
+:::
+::::
+
+## Building a plot, layer by layer, continued {.smaller}
+
+:::: {.columns}
+::: {.column width="50%"}
+**3. Map a third variable to color**
+
+```{r}
+#| fig-height: 3.2
+#| fig-width: 5
+ggplot(tank, aes(x = hour, y = orp,
+                 color = light_watts)) +
+  geom_point(alpha = 0.4)
+```
+:::
+
+::: {.column width="50%"}
+**4. Add labels and a theme**
+
+```{r}
+#| fig-height: 3.2
+#| fig-width: 5
+ggplot(tank, aes(x = hour, y = orp,
+                 color = light_watts)) +
+  geom_point(alpha = 0.4) +
+  labs(x = "Hour", y = "Oxidation reduction potential",
+       color = "Light (watts)") +
+  theme_minimal()
+```
+:::
+::::
+
+## Mapping versus setting
+
+The most common ggplot mix-up:
+
+| Inside `aes()`: **mapping** | Outside `aes()`: **setting** |
+|---|---|
+| `aes(color = light_watts)` | `geom_point(color = "steelblue")` |
+| Color **changes with the data** | Every point is the **same color** |
+| Gets a legend | No legend |
+
+::: callout-box
+**Rule of thumb:** if it's a **column name**, put it inside `aes()`. If it's a **fixed value**, put it outside.
+:::
+
+## Work time
+
+| Part | Topic |
+|---|---|
+| 1 to 6 | R basics: objects, types, vectors, comparisons, and functions |
+| 7 to 9 | Tidy data, the pipe, and the dplyr verbs |
+| 10 | The grammar of graphics |
+
+::: callout-box
+**Still finishing Coding Session One?** Switch to that project anytime from the project menu in the top right corner of RStudio.
+:::
+
+## Learn more: free books and guides
+
+| Resource | Link |
+|---|---|
+| ***R for Data Science* (2nd edition)**, by Wickham, Çetinkaya-Rundel, and Grolemund. The standard introduction to the tidyverse. | <https://r4ds.hadley.nz/> |
+| ***ggplot2: Elegant Graphics for Data Analysis***, the full guide to ggplot2 | <https://ggplot2-book.org/> |
+| **"Tidy Data,"** the paper behind the tidy data rules (Wickham, 2014, *Journal of Statistical Software*) | <https://doi.org/10.18637/jss.v059.i10> |
+| **Posit cheat sheets** for dplyr, ggplot2, and more | <https://posit.co/resources/cheatsheets/> |
+
+::: notes
+R for Data Science is the one to recommend first. Chapters 1 to 3 cover almost exactly what we did today.
+:::
+
+## Saving your work to GitHub
+
+1. Save the file (**Command + S** or **Control + S**)
+2. In the **Git** tab, check the box next to `01_r_basics_tidyverse.qmd`
+3. Click **Commit**, write a message like "Coding Session Two activity," and click **Commit**
+4. Click **Push**
+
+::: check-box
+**Check:** refresh your repository on GitHub. The new file should be there.
+:::
+
+## Looking ahead to winter
+
+- Starting winter quarter, you will help with **zooxanthellae counts** and the **protein, lipid, and carbohydrate assays** on our coral samples
+- That data will come from **you**, so we can analyze it with exactly these tools
+- Before then: try *R for Data Science*, Chapters 1 to 3, over the break
+
+::: callout-box
+**Thank you all for a great first quarter!**
+:::

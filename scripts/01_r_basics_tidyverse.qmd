@@ -1,0 +1,432 @@
+---
+title: "Coding Session Two: R Basics and the Tidyverse"
+subtitle: "Stier Lab Coding Sessions"
+author: "Your Name"
+format:
+  html:
+    toc: true
+    embed-resources: true
+    css: ../assets/marine-theme.css
+    include-in-header:
+      text: |
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&family=Playfair+Display:wght@500;700&display=swap">
+execute:
+  error: true
+  warning: false
+---
+
+## How to use this document
+
+This activity uses the same reef tank data as Coding Session One. Last time, you used code like `mean(tank$temperature)` and `ggplot()` without much explanation. Today, we look at **why** that code works, so you can start writing your own.
+
+| To run | Do this |
+|---|---|
+| One line | Put your cursor on the line and press **Command + Enter** (Mac) or **Control + Enter** (Windows) |
+| A whole chunk | Click the green ▶ arrow in the top right corner of the chunk |
+| The whole document | Click **Render** |
+
+When you see `____` (a blank), replace it with your own code. Type your answers to the **Questions** below each one.
+
+## Part 1: Set up
+
+Load the tidyverse and the tank data, just like last time:
+
+```{r}
+library(tidyverse)
+
+tank <- read_csv("../data/tank_data.csv")
+```
+
+## Part 2: Objects
+
+An **object** is a name that stores a value. The arrow `<-` creates one. Read `<-` out loud as "gets": "`target_temp` gets 78.5."
+
+```{r}
+target_temp <- 78.5
+target_temp
+```
+
+Once an object exists, you can use it in calculations:
+
+```{r}
+target_temp + 1
+```
+
+Running the same name with `<-` again **replaces** the old value:
+
+```{r}
+target_temp <- 79
+target_temp
+```
+
+Good object names are short, lowercase, and use underscores between words, like `target_temp` or `coral_species`. Names cannot start with a number or contain spaces.
+
+### Question 1
+
+Create an object called `tank_name` that stores the text `"Stier Lab reef tank"`. Text always goes inside quotation marks. Then print it.
+
+```{r}
+tank_name <- ____
+tank_name
+```
+
+## Part 3: Types of data
+
+Every value in R has a **type**. The `class()` function tells you which one.
+
+| Type | Example | Used for |
+|---|---|---|
+| `numeric` | `78.5` | Numbers |
+| `character` | `"Stylophora"` | Text, always in quotation marks |
+| `logical` | `TRUE` or `FALSE` | Yes or no answers |
+| `Date` and `POSIXct` | `2026-10-21` | Dates, and dates with times |
+
+```{r}
+class(78.5)
+class("Stylophora")
+class(TRUE)
+```
+
+Each column in `tank` has a type too:
+
+```{r}
+class(tank$temperature)
+class(tank$datetime)
+```
+
+### Question 2
+
+What type is the `date` column? Fill in the blank, then run the chunk.
+
+```{r}
+class(tank$____)
+```
+
+**Answer:**
+
+## Part 4: Vectors
+
+A **vector** is a list of values that all have the same type. You make one with `c()`, which stands for "combine."
+
+```{r}
+temps <- c(78.1, 78.4, 79.0, 78.7)
+temps
+length(temps)
+```
+
+Square brackets `[ ]` pull out values by their position:
+
+```{r}
+temps[2]
+temps[1:3]
+```
+
+Here's the important idea: **every column in a data frame is a vector.** `tank$temperature` is a vector of 2,123 numbers.
+
+```{r}
+length(tank$temperature)
+tank$temperature[1:6]
+```
+
+### Vector math
+
+Math on a vector happens to **every value at once**. This converts all four temperatures to Celsius in one line:
+
+```{r}
+(temps - 32) * 5 / 9
+```
+
+### Question 3
+
+Convert the **whole** `temperature` column to Celsius, and save it as `temp_c`. Then find its average.
+
+```{r}
+temp_c <- (tank$____ - 32) * 5 / 9
+mean(temp_c)
+```
+
+**Answer:** The average temperature in Celsius is
+
+## Part 5: Comparisons and logicals
+
+A comparison asks a yes or no question about **every** value, and gives back a logical vector of `TRUE` and `FALSE`.
+
+| Symbol | Means |
+|---|---|
+| `>` and `<` | Greater than, less than |
+| `>=` and `<=` | Greater than or equal to, less than or equal to |
+| `==` | Equal to (two equal signs!) |
+| `!=` | Not equal to |
+
+```{r}
+temps > 78.5
+```
+
+R counts `TRUE` as 1 and `FALSE` as 0. So `sum()` counts the `TRUE` values, and `mean()` gives the **proportion** that are `TRUE`:
+
+```{r}
+sum(temps > 78.5)
+mean(temps > 78.5)
+```
+
+### Question 4
+
+How many readings in `tank` were **above 79 degrees**? What proportion of all readings is that?
+
+```{r}
+sum(tank$temperature > ____)
+mean(tank$temperature > ____)
+```
+
+**Answer:**
+
+## Part 6: Functions and arguments
+
+A function's inputs are called **arguments**. Some have names, like `digits` in `round()`:
+
+```{r}
+mean(tank$ph)
+round(mean(tank$ph), digits = 2)
+```
+
+To read the help page for any function, put a `?` in front of its name and run it in the **Console**:
+
+```r
+?round
+```
+
+### Missing values
+
+R uses `NA` for a missing value. Most functions return `NA` if **any** value is missing, unless you tell them to skip it with `na.rm = TRUE`:
+
+```{r}
+readings <- c(78.1, NA, 79.0)
+mean(readings)
+mean(readings, na.rm = TRUE)
+```
+
+### Question 5
+
+Round the average **temperature** to one decimal place.
+
+```{r}
+round(mean(tank$temperature), digits = ____)
+```
+
+**Answer:**
+
+## Part 7: Tidy data
+
+The tidyverse is built around **tidy data**, which follows three rules:
+
+1. Each **variable** is a column
+2. Each **observation** is a row
+3. Each **value** is a cell
+
+Our tank data is already tidy: each row is one moment in time, and each column is one measurement. When data is tidy, every tidyverse function knows where to find things.
+
+## Part 8: The pipe
+
+The pipe `%>%` passes the result on the left into the function on the right. Read it out loud as **"and then."**
+
+These two lines do the same thing:
+
+```{r}
+round(mean(tank$ph), digits = 2)
+
+tank$ph %>% mean() %>% round(digits = 2)
+```
+
+The second line reads left to right, in the order things happen: "take the pH column, **and then** find the mean, **and then** round it." That gets much easier to read as steps pile up.
+
+Keyboard shortcut for `%>%`: **Command + Shift + M** (Mac) or **Control + Shift + M** (Windows).
+
+## Part 9: The main dplyr verbs
+
+The **dplyr** package (part of the tidyverse) has one function, or "verb," for each common job. Each takes a data frame and gives back a data frame, so they chain together with the pipe.
+
+| Verb | What it does |
+|---|---|
+| `select()` | Keep some **columns** |
+| `filter()` | Keep some **rows**, based on a condition |
+| `mutate()` | Add or change a **column** |
+| `arrange()` | **Sort** the rows |
+| `group_by()` and `summarize()` | **Summarize** each group |
+
+### `select()`: pick columns
+
+```{r}
+tank %>%
+  select(datetime, temperature, heater_watts)
+```
+
+### `filter()`: pick rows
+
+Keep only the readings where the lights were brightest:
+
+```{r}
+tank %>%
+  filter(light_watts > 150)
+```
+
+### `mutate()`: add a column
+
+Add a Celsius column to the whole table:
+
+```{r}
+tank %>%
+  mutate(temp_c = (temperature - 32) * 5 / 9) %>%
+  select(datetime, temperature, temp_c)
+```
+
+### `arrange()`: sort
+
+Sort from lowest to highest temperature. Wrap a column in `desc()` to sort from highest to lowest instead.
+
+```{r}
+tank %>%
+  arrange(temperature) %>%
+  select(datetime, temperature, return_pump_watts)
+```
+
+### Question 6
+
+Using `filter()`, keep only the readings from **October 21**, when the outage started. How many rows are there?
+
+Hint: dates go in quotation marks, like `"2026-10-21"`, and "equal to" is `==`.
+
+```{r}
+tank %>%
+  filter(date == ____)
+```
+
+**Answer:**
+
+### `group_by()` and `summarize()`: summarize each group
+
+This finds the average temperature for **each day**:
+
+```{r}
+tank %>%
+  group_by(date) %>%
+  summarize(mean_temp = mean(temperature))
+```
+
+### Question 7
+
+Which day had the **highest** average oxidation reduction potential (`orp`)? Fill in the blanks, and use `arrange(desc())` to put the highest at the top.
+
+```{r}
+tank %>%
+  group_by(date) %>%
+  summarize(mean_orp = mean(____)) %>%
+  arrange(desc(____))
+```
+
+**Answer:**
+
+## Part 10: The grammar of graphics
+
+ggplot2 is based on the **grammar of graphics**: every plot is built from the same few parts.
+
+| Part | Says | Example |
+|---|---|---|
+| **Data** | Which data frame to use | `tank` |
+| **Aesthetics** (`aes()`) | Which columns map to which visual properties: x, y, color, size | `aes(x = hour, y = orp)` |
+| **Geometry** (`geom_`) | What shape to draw | `geom_point()`, `geom_line()`, `geom_col()` |
+| **Facets** | Split into small multiples | `facet_wrap(~ date)` |
+| **Theme** | Overall look | `theme_minimal()` |
+
+You add parts with `+`. Here's last session's plot of oxidation reduction potential by hour:
+
+```{r}
+ggplot(tank, aes(x = hour, y = orp)) +
+  geom_point(alpha = 0.2) +
+  theme_minimal()
+```
+
+### Mapping a third variable to color
+
+Add `color = light_watts` inside `aes()`, and the color of each point now shows the light level:
+
+```{r}
+ggplot(tank, aes(x = hour, y = orp, color = light_watts)) +
+  geom_point(alpha = 0.4) +
+  theme_minimal()
+```
+
+### Pipes and ggplot together
+
+You can wrangle with dplyr, **and then** plot. Note that ggplot layers join with `+`, not `%>%`:
+
+```{r}
+tank %>%
+  group_by(date) %>%
+  summarize(mean_temp = mean(temperature)) %>%
+  ggplot(aes(x = date, y = mean_temp)) +
+  geom_col(fill = "steelblue") +
+  labs(x = "Date", y = "Average temperature (degrees Fahrenheit)") +
+  theme_minimal()
+```
+
+### Facets: one small plot per group
+
+`facet_wrap()` splits a plot into panels. Here's the light cycle, one panel per day:
+
+```{r}
+#| fig-height: 7
+ggplot(tank, aes(x = hour, y = light_watts)) +
+  geom_line() +
+  facet_wrap(~ date) +
+  theme_minimal()
+```
+
+### Question 8
+
+Make a plot of **heater power** (`heater_watts`) over time (`datetime`), with the points **colored by temperature**. Can you see the heater turning on when the temperature drops?
+
+```{r}
+ggplot(tank, aes(x = datetime, y = heater_watts, color = ____)) +
+  geom_point(alpha = 0.4) +
+  theme_minimal()
+```
+
+**Answer:**
+
+## Challenges (if you finish early)
+
+**A.** Use `filter()` and `ggplot()` together to plot `temperature` over time for **only October 21 and 22**. Hint: `filter(date >= "2026-10-21", date <= "2026-10-22")`
+
+```{r}
+
+```
+
+**B.** For each `hour`, find the **highest** `light_watts` using `group_by()` and `summarize(max_light = max(light_watts))`. When are the lights at full power?
+
+```{r}
+
+```
+
+**C.** Add a column called `pump_on` that is `TRUE` when `return_pump_watts` is above 10. Then use `summarize()` to find the proportion of readings when the pump was on.
+
+```{r}
+
+```
+
+## Learn more
+
+These are all free online:
+
+| Resource | What it is |
+|---|---|
+| [R for Data Science (2nd edition)](https://r4ds.hadley.nz/) | The standard introduction to the tidyverse, by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund |
+| [ggplot2: Elegant Graphics for Data Analysis](https://ggplot2-book.org/) | The full guide to ggplot2 and the grammar of graphics |
+| [Posit cheat sheets](https://posit.co/resources/cheatsheets/) | One-page summaries of dplyr, ggplot2, and more |
+
+## Last step: save your work to GitHub
+
+1. Change `author: "Your Name"` at the top to your name
+2. Click **Render** to make sure everything runs
+3. Save, then in the **Git** tab, check the box next to `01_r_basics_tidyverse.qmd`
+4. Click **Commit**, write a message like "Coding Session Two activity," and click **Commit**
+5. Click **Push**
