@@ -41,7 +41,6 @@ Last time, we wrote code like `mean(tank$temperature)` and `ggplot()`. **Today: 
 
 ## Get Coding Session Two
 
-A new module means a new copy, just like last time:
 
 1. Go to **<https://github.com/jadenorli/stier-coding-session-two>**
 2. Click **Use this template**, then **Create a new repository**
