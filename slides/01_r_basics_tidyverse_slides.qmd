@@ -52,6 +52,10 @@ Last time, we wrote code like `mean(tank$temperature)` and `ggplot()`. **Today: 
 Open `scripts/01_r_basics_tidyverse.qmd` from the **Files** tab. Your Coding Session One project stays where it is.
 :::
 
+::: {.your-turn .absolute bottom="-40" right="0"}
+**Your turn:** Run Part 1
+:::
+
 ::: notes
 Do this live with a demo copy named session-two-demo, with "Open in new session" checked. Remind students to check that their link contains their own username.
 :::
@@ -75,6 +79,10 @@ target_temp + 1
 |---|---|
 | `target_temp`, `coral_species`, `tank` | `2nd_tank` (starts with a number), `target temp` (has a space) |
 
+::: {.your-turn .absolute bottom="-40" right="0"}
+**Your turn:** Question 1
+:::
+
 ::: notes
 Part 2 of the activity. Point out that tank, from read_csv, is also an object. It just stores a whole table instead of one number.
 :::
@@ -93,6 +101,11 @@ Every value has a **type**. `class()` tells you which one.
 ```{r}
 class(tank$temperature)
 ```
+
+::: {.your-turn .absolute bottom="-40" right="0"}
+**Your turn:** Question 2
+:::
+
 
 ## Vectors
 
@@ -126,6 +139,11 @@ sum(temps > 78.5)
 `sum()` counts the `TRUE` values, because R treats `TRUE` as 1 and `FALSE` as 0.
 :::
 
+::: {.your-turn .absolute bottom="-40" right="0"}
+**Your turn:** Questions 3 and 4
+:::
+
+
 ## Functions and arguments
 
 A function's inputs are called **arguments**. Some have names:
@@ -143,6 +161,11 @@ mean(c(78.1, NA, 79.0), na.rm = TRUE)
 ::: small
 Help for any function: type `?round` in the **Console**.
 :::
+
+::: {.your-turn .absolute bottom="-40" right="0"}
+**Your turn:** Question 5
+:::
+
 
 ## The tidyverse {background-color="#4D6C77"}
 
@@ -219,6 +242,11 @@ Each verb does one job. Each takes a data frame and gives back a data frame, so 
 | `arrange()` | **Sort** rows | `arrange(desc(temperature))` |
 | `group_by()` + `summarize()` | **Summarize** each group | `group_by(date) %>% summarize(mean(temperature))` |
 
+::: {.your-turn .absolute bottom="-40" right="0"}
+**Your turn:** Question 6
+:::
+
+
 ## Reading a pipeline out loud
 
 ```{r}
@@ -230,6 +258,10 @@ tank %>%
 ```
 
 "Take `tank`, **and then** group it by date, **and then** find the mean temperature, **and then** sort it, **and then** show the first 3."
+
+::: {.your-turn .absolute bottom="-40" right="0"}
+**Your turn:** Question 7
+:::
 
 ::: notes
 The coldest day is October 22, the morning of the outage. A nice callback to the tank detective.
@@ -327,6 +359,11 @@ The most common ggplot mix-up:
 **Rule of thumb:** if it's a **column name**, put it inside `aes()`. If it's a **fixed value**, put it outside.
 :::
 
+::: {.your-turn .absolute bottom="-40" right="0"}
+**Your turn:** Question 8
+:::
+
+
 ## Work time
 
 | Part | Topic |
@@ -338,6 +375,11 @@ The most common ggplot mix-up:
 ::: callout-box
 **Still finishing Coding Session One?** Switch to that project anytime from the project menu in the top right corner of RStudio.
 :::
+
+::: {.your-turn .absolute bottom="-40" right="0"}
+**Your turn:** Challenges A, B, and C
+:::
+
 
 ## Learn more: free books and guides
 

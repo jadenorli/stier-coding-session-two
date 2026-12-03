@@ -105,3 +105,17 @@ $code-color: $marine-ink;
 // Title slide on a teal wash
 .reveal .quarto-title-block .title { font-size: 2.1em; }
 .reveal .quarto-title-block .subtitle { color: $marine-teal-3; }
+
+// "Your turn" badge, pinned to the bottom right corner of slides where
+// students stop and work on a question in the activity
+.reveal .your-turn {
+  background: $marine-coral;
+  color: #ffffff;
+  padding: .35em 1em;
+  border-radius: 999px;
+  font-size: .72em;
+  box-shadow: 0 2px 10px rgba(0,0,0,.15);
+  white-space: nowrap;
+}
+.reveal .your-turn p { margin: 0; }
+.reveal .your-turn strong { color: #ffffff; }
